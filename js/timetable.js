@@ -37,12 +37,12 @@ function renderTimetable(c) {
       <select name="kind" class="${inp}"><option value="var">${L('This date only','ಈ ದಿನ ಮಾತ್ರ')}</option><option value="all">${L('Fixed: every day','ಸ್ಥಿರ: ಪ್ರತಿದಿನ')}</option><option value="week">${L('Fixed: Mon–Sat','ಸ್ಥಿರ: ಸೋಮ–ಶನಿ')}</option></select>
       <button class="px-4 py-2 rounded-xl bg-sage-500 text-white text-sm font-semibold">${L('Add','ಸೇರಿಸಿ')}</button>
     </form>
-    ${plan.map(x => `<div class="${card} flex items-center gap-3">
+    ${plan.filter(x => !x.done).map(x => `<div class="${card} flex items-center gap-3">
       <input type="checkbox" data-c="${x.id}" ${x.done ? 'checked' : ''} class="w-5 h-5 accent-sage-500">
       <span class="w-12 text-sm font-semibold">${x.time || '--'}</span>
       <span class="flex-1 min-w-0 text-sm ${x.done ? 'line-through opacity-50' : ''}">${escapeHtml(x.title)}</span>
       <span class="text-xs text-slate-500">${x.fixed ? L('Fixed','ಸ್ಥಿರ') : L('Variable','ಬದಲಾಗುವ')}</span>
-      <button data-x="${x.id}" aria-label="Delete" class="text-rose-500 px-2">✕</button></div>`).join('') || `<p class="text-sm text-slate-500">${L('Nothing planned. Add your first block above.','ಯೋಜನೆ ಇಲ್ಲ. ಮೇಲೆ ಸೇರಿಸಿ.')}</p>`}
+      <button data-x="${x.id}" aria-label="Delete" class="text-rose-500 px-2">✕</button></div>`).join('') || (plan.length ? `<p class="text-sm text-slate-500">${L('All done. See History.','ಎಲ್ಲಾ ಮುಗಿದಿದೆ. ಇತಿಹಾಸ ನೋಡಿ.')}</p>` : `<p class="text-sm text-slate-500">${L('Nothing planned. Add your first block above.','ಯೋಜನೆ ಇಲ್ಲ. ಮೇಲೆ ಸೇರಿಸಿ.')}</p>`)}
   </div>`;
   const redraw = () => { saveState(); renderTimetable(c); };
   c.querySelector('#tt-date').onchange = e => { ttDate = e.target.value || TODAY(); renderTimetable(c); };

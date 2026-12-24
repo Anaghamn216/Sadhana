@@ -26,6 +26,6 @@
     function renderRoute() {
       const main = document.getElementById('main-content');
       main.classList.remove('fade-in'); void main.offsetWidth; main.classList.add('fade-in');
-      const map = { timetable: renderTimetable, home: renderHome, planner: renderPlanner, journal: renderJournal, thoughts: renderThoughts, goals: renderGoals, skills: renderSkills, hobbies: renderHobbies, habits: renderHabits, coach: renderCoach, progress: renderProgress, library: renderLibrary, settings: renderSettings };
+      const map = { history: renderHistory, timetable: renderTimetable, home: renderHome, planner: renderPlanner, journal: renderJournal, thoughts: renderThoughts, goals: renderGoals, skills: renderSkills, hobbies: renderHobbies, habits: renderHabits, coach: renderCoach, progress: renderProgress, library: renderLibrary, settings: renderSettings };
       (map[currentRoute] || renderHome)(main);
     }

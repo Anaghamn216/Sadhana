@@ -17,7 +17,7 @@
           ${totalMins > 360 ? `<div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-sm text-amber-800 dark:text-amber-200">${t('overload_warn')}</div>` : ''}
           <div class="space-y-4">
             ${cats.map(cat => {
-              const items = state.tasks.filter(x => x.category === cat && (!q || (x.title + ' ' + x.description).toLowerCase().includes(q)));
+              const items = state.tasks.filter(x => !x.completed && x.category === cat && (!q || (x.title + ' ' + x.description).toLowerCase().includes(q)));
               return `<div class="bg-white dark:bg-calm-darkcard rounded-3xl p-5 border border-sage-200/60 dark:border-sage-700/30">
                 <div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold tracking-wide">${cat}</h3><span class="text-xs px-2.5 py-0.5 rounded-full bg-sage-50 dark:bg-slate-800 text-slate-500">${items.length}</span></div>
                 ${items.length ? `<div class="space-y-2.5">${items.map(x => `
