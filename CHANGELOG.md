@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.1.0
+
+### Changed
+- On phones the Lock button is in the bottom bar and the PIN pad sits at the bottom of the screen.
+
+### Fixed
+- Wrong 4 or 5 digit PINs were not counted, so guesses were unlimited.
+- Reloading the app cleared the 30-second lockout.
+- Auto-lock discarded unsaved text in an open form.
+- Auto-lock cut off meditations longer than the auto-lock time.
+- Undoing a goal's first update reset it to 0%.
+- "at 6" was read as 6 AM; 1 to 6 without am/pm now means afternoon or evening.
+- My Day stayed on the old date after midnight.
+
 ## 2.0.0
 
 ### Fixed

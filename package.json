@@ -1,6 +1,6 @@
 {
   "name": "sadhana",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Sadhana: bilingual planner and self-improvement app (plain HTML, CSS and JavaScript)",
   "scripts": { "test": "node tests/smoke.js" },

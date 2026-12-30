@@ -14,6 +14,7 @@ function applyChrome() {
   document.getElementById('side-nav').innerHTML = part(NAV.map(link));
   const inBar = MOBILE.includes(route) ? route : 'more';
   document.getElementById('bottom-nav').innerHTML = part(NAV.filter(n => MOBILE.includes(n[0])).map(([id, name, ic]) => html`<a href="#/${id}" class="${id === inBar ? 'on' : ''}">${icon(ic)}<span>${T(name)}</span></a>`));
+  document.getElementById('bottom-nav').insertAdjacentHTML('beforeend', part(html`<button type="button" id="nav-lock" aria-label="${T('Lock app')}">${raw(document.querySelector('#lock-btn svg').outerHTML)}<span>${T('Lock')}</span></button>`));
   document.getElementById('page-title').textContent = T(PAGES[route].title);
   document.title = `${T(PAGES[route].title)} · Sadhana ಸಾಧನಾ`;
   document.getElementById('lang-btn').textContent = lang() === 'kn' ? 'EN' : 'ಕನ್ನಡ';
@@ -84,7 +85,7 @@ document.addEventListener('keydown', e => {
   if (lock.open) {
     if (/^\d$/.test(e.key)) lockKey(e.key);
     else if (e.key === 'Backspace') lockKey('back');
-    else if (e.key === 'Enter' && !e.target.closest('button')) tryPin(true);
+    else if (e.key === 'Enter' && !e.target.closest('button')) tryPin();
     return;
   }
   if (e.key === 'Escape') closeModal();
@@ -98,6 +99,15 @@ async function notify(body) {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) await reg.showNotification('Sadhana', options); else new Notification('Sadhana', options);
   } catch { toast(body); }
+}
+/* The app can stay open past midnight: move My Day to the new date. */
+let seenToday = today();
+function rollDay() {
+  const now = today();
+  if (now === seenToday) return;
+  if (dayDate === seenToday) dayDate = now;
+  seenToday = now;
+  if (!lock.open && document.getElementById('modal').hidden && !document.activeElement?.matches('input, textarea, select')) render();
 }
 let lastMinute = '';
 function remind() {
@@ -121,13 +131,15 @@ window.addEventListener('DOMContentLoaded', () => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.key) lockKey(b.dataset.key);
-    else if (b.id === 'lock-ok') tryPin(true);
+    else if (b.id === 'lock-ok') tryPin();
     else if (b.id === 'lock-forgot') forgotPin();
     else if (b.id === 'lock-cancel') { if (!S.settings.pinEnabled) { S.settings.pinSetupSkipped = true; save(); } hideLock(); render(); }
   });
   document.getElementById('lang-btn').onclick = () => { S.settings.lang = lang() === 'kn' ? 'en' : 'kn'; save(); render(); };
   document.getElementById('theme-btn').onclick = () => { S.settings.theme = S.settings.theme === 'dark' ? 'light' : 'dark'; save(); render(); };
-  document.getElementById('lock-btn').onclick = () => { if (S.settings.pinEnabled) { lockVault(); showLock(); } else showLock('create'); };
+  const lockNow = () => { if (S.settings.pinEnabled) { lockVault(); showLock(); } else showLock('create'); };
+  document.getElementById('lock-btn').onclick = lockNow;
+  document.getElementById('bottom-nav').addEventListener('click', e => { if (e.target.closest('#nav-lock')) lockNow(); });
   document.getElementById('modal-close').onclick = closeModal;
   document.getElementById('modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
   document.getElementById('timer-badge').onclick = () => go('focus');
@@ -136,7 +148,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (S.settings.pinEnabled) showLock();
   else if (!S.settings.onboarded) onboarding();
   if (loadProblem) toast(T('Saved data could not be read. A copy was kept in browser storage.'), 'error');
-  setInterval(() => { tickTimer(); remind(); }, 1000);
+  setInterval(() => { tickTimer(); remind(); rollDay(); }, 1000);
   /* Ask the browser not to clear our storage, and keep a daily snapshot. */
   navigator.storage?.persist?.().catch(() => {});
   Backup.snapshot();

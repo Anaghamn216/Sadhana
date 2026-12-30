@@ -1,6 +1,7 @@
 'use strict';
 /* Kannada. Keys are the English text used in the code. */
 LANGS.kn = {
+  "Lock": "ಲಾಕ್",
   "Coach": "ಕೋಚ್",
   "Offline guide: built-in rules using your saved data. It is not a chatbot or a therapist. Nothing is sent anywhere.": "ಆಫ್‌ಲೈನ್ ಮಾರ್ಗದರ್ಶಿ: ನಿಮ್ಮ ಡೇಟಾ ಬಳಸುವ ಅಂತರ್ನಿರ್ಮಿತ ನಿಯಮಗಳು. ಇದು ಚಾಟ್‌ಬಾಟ್ ಅಥವಾ ಚಿಕಿತ್ಸಕ ಅಲ್ಲ. ಏನನ್ನೂ ಎಲ್ಲಿಗೂ ಕಳುಹಿಸುವುದಿಲ್ಲ.",
   "Offline": "ಆಫ್‌ಲೈನ್",

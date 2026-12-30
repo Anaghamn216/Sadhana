@@ -191,8 +191,13 @@ td input { width: 64px; }
   .topbar .btn { padding-inline: 9px; min-width: 38px; }
   .topbar .title { font-size: .95rem; }
   #main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-  .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  #lock-btn { display: none; }
+  .lock { padding: 16px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .lock .dialog { margin: auto auto 0; width: min(100%, 420px); border: 0; background: none; box-shadow: none; padding: 4px; }
+  .keypad button { height: clamp(52px, 8vh, 68px); }
+  .bottom-nav { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; inset: auto 0 0 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; color: var(--muted); text-decoration: none; font-size: .7rem; font-weight: 600; text-align: center; }
+  .bottom-nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .7rem; font-weight: 600; cursor: pointer; }
   .bottom-nav a.on { color: var(--brand); }
   input, select, textarea { font-size: 16px !important; }
   .card { padding: 14px; }

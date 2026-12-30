@@ -23,6 +23,7 @@ async function setPin(pin) {
   if (hasCrypto()) { S.settings.pinSalt = randomHex(16); S.settings.pinHash = await pbkdf2(pin, S.settings.pinSalt); }
   else { S.settings.pinSalt = ''; S.settings.pinHash = await legacyHash(pin); }
   S.settings.pinEnabled = true;
+  S.settings.pinLength = pin.length;
   save();
 }
 async function verifyPin(pin) {
@@ -34,11 +35,17 @@ async function verifyPin(pin) {
 
 /* ---------- lock screen ---------- */
 const lock = { open: false, pin: '', mode: 'unlock', first: '', fails: 0, until: 0, busy: false, then: null };
+/* Wrong-try count and lockout survive a reload. */
+const LOCK_KEY = 'sadhana_lock';
+try { const saved = JSON.parse(localStorage.getItem(LOCK_KEY)); if (saved) Object.assign(lock, { fails: saved.fails || 0, until: saved.until || 0 }); } catch { }
+const saveTries = () => localStorage.setItem(LOCK_KEY, JSON.stringify({ fails: lock.fails, until: lock.until }));
 const lockEl = () => document.getElementById('lock');
 
 /* mode: unlock | create | verify (confirm current PIN before a change) */
 function showLock(mode = 'unlock', then = null) {
-  closeModal();
+  /* Auto-lock keeps an open form underneath, so unsaved writing is not lost. */
+  if (mode !== 'unlock') closeModal();
+  document.getElementById('modal').inert = true;
   Object.assign(lock, { open: true, pin: '', mode, first: '', then });
   document.getElementById('app').inert = true;
   lockEl().hidden = false;
@@ -49,7 +56,9 @@ function showLock(mode = 'unlock', then = null) {
 function hideLock() {
   lock.open = false; lock.pin = '';
   lockEl().hidden = true;
-  document.getElementById('app').inert = false;
+  const modal = document.getElementById('modal');
+  modal.inert = false;
+  document.getElementById('app').inert = !modal.hidden;
   document.body.classList.remove('locked');
   resetIdle();
 }
@@ -71,12 +80,15 @@ function lockKey(k) {
   else if (k === 'clear') lock.pin = '';
   else if (lock.pin.length < 6) lock.pin += k;
   drawLock();
-  if (lock.mode !== 'create' && lock.pin.length >= 4) tryPin(false);
+  /* Check by itself only at the PIN's own length, so every wrong PIN is counted.
+     Older PINs have no saved length: they check at 6 digits or with the Unlock button. */
+  if (lock.mode !== 'create' && lock.pin.length === (S.settings.pinLength || 6)) tryPin();
 }
-async function tryPin(explicit) {
+async function tryPin() {
+  if (lock.busy) return;
   const pin = lock.pin;
   const wait = Math.ceil((lock.until - Date.now()) / 1000);
-  if (wait > 0) { if (explicit || pin.length === 6) { lock.pin = ''; drawLock(T('Too many tries. Wait {n} seconds.', { n: wait })); } return; }
+  if (wait > 0) { lock.pin = ''; return drawLock(T('Too many tries. Wait {n} seconds.', { n: wait })); }
   if (lock.mode === 'create') {
     if (pin.length < 4) return drawLock(T('Enter at least 4 digits'));
     if (!lock.first) { lock.first = pin; lock.pin = ''; return drawLock(); }
@@ -85,21 +97,20 @@ async function tryPin(explicit) {
     hideLock(); toast(T('PIN lock is on'), 'ok'); return render();
   }
   if (pin.length < 4) return drawLock(T('Enter at least 4 digits'));
-  lock.busy = explicit || pin.length === 6;
+  lock.busy = true;
   const ok = await verifyPin(pin);
   lock.busy = false;
-  if (!lock.open || (lock.pin !== pin && !ok)) return;
+  if (!lock.open) return;
   if (ok) {
-    lock.fails = 0;
+    lock.fails = 0; lock.until = 0; saveTries();
+    if (!S.settings.pinLength) { S.settings.pinLength = pin.length; save(); }
     const then = lock.then; hideLock();
     return then ? then() : render();
   }
-  /* While typing, a shorter prefix may simply be incomplete. */
-  if (explicit || pin.length === 6) {
-    lock.fails++;
-    if (lock.fails % 5 === 0) lock.until = Date.now() + 30000;
-    lock.pin = ''; drawLock(T('Incorrect PIN'));
-  }
+  lock.fails++;
+  if (lock.fails % 5 === 0) lock.until = Date.now() + 30000;
+  saveTries();
+  lock.pin = ''; drawLock(T('Incorrect PIN'));
 }
 function forgotPin() {
   if (!confirm(T('The only way to reset a forgotten PIN is to erase all app data on this device. Erase everything?'))) return;
@@ -108,7 +119,7 @@ function forgotPin() {
 }
 async function eraseAll() {
   await Backup.remove();
-  [STORAGE_KEY, STORAGE_KEY + '_before_v3', STORAGE_KEY + '_damaged', 'sadhana_timer', 'sadhana_last_backup', 'mylifeos_ai_key'].forEach(k => localStorage.removeItem(k));
+  [STORAGE_KEY, STORAGE_KEY + '_before_v3', STORAGE_KEY + '_damaged', 'sadhana_timer', 'sadhana_last_backup', 'mylifeos_ai_key', LOCK_KEY].forEach(k => localStorage.removeItem(k));
   location.reload();
 }
 

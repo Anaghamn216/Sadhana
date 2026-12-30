@@ -1,6 +1,6 @@
 /* Cache first: after one visit the whole app opens with no internet.
    Change CACHE whenever any file changes, so installed copies update. */
-const CACHE = 'sadhana-v2.0.0';
+const CACHE = 'sadhana-v2.1.0';
 const FILES = ['./', 'index.html', 'manifest.json', 'css/styles.css',
   ...['util', 'i18n', 'i18n-kn', 'store', 'ui', 'security', 'backup', 'brain', 'coach', 'app'].map(n => `js/${n}.js`),
   ...['home', 'myday', 'tasks', 'brain', 'mind', 'habits', 'goals', 'journal', 'focus', 'coach', 'insights', 'more', 'settings', 'history', 'data'].map(n => `js/pages/${n}.js`),

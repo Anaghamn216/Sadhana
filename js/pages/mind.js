@@ -34,6 +34,7 @@ function meditate(mins) {
   medTimer = setInterval(() => {
     const el = document.getElementById('med');
     if (!el) return stopBreathing();
+    resetIdle(); // sitting still is not being away
     const left = Math.max(0, Math.round((medEnd - Date.now()) / 1000));
     el.textContent = `${Math.floor(left / 60)}:${pad(left % 60)}`;
     if (!left) { stopBreathing(); toast(T('Meditation complete'), 'ok'); }

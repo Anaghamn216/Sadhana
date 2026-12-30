@@ -47,6 +47,7 @@ const Brain = (() => {
     if (!m) return { time: '', match: '' };
     let h = +(m[1] || m[4] || m[6]); const min = +(m[2] || m[5] || 0), ap = (m[3] || '').toLowerCase();
     if (ap) { if (h > 12) return { time: '', match: '' }; h = h % 12 + (ap === 'pm' ? 12 : 0); }
+    if (m[6] && h >= 1 && h <= 6) h += 12; // "at 6" with no am/pm means evening
     return h > 23 || min > 59 ? { time: '', match: '' } : { time: `${pad(h)}:${pad(min)}`, match: m[0] };
   }
   const tidy = s => {

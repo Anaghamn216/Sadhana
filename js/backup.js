@@ -5,7 +5,7 @@ const Backup = (() => {
   const stamp = () => `${today()}-${nowHM().replace(':', '')}`;
 
   /* The PIN is never put in a backup. */
-  const payload = () => ({ ...S, settings: { ...S.settings, pinHash: '', pinSalt: '', pinEnabled: false } });
+  const payload = () => ({ ...S, settings: { ...S.settings, pinHash: '', pinSalt: '', pinLength: 0, pinEnabled: false } });
   const hasData = () => LIST_KEYS.some(k => S[k].length) || Object.keys(S.wellness).length > 0;
 
   /* ---------- snapshots (IndexedDB) ---------- */
@@ -80,7 +80,7 @@ const Backup = (() => {
   }
   /* A backup must not change this device's lock. */
   function replace(incoming) {
-    const keep = { pinEnabled: S.settings.pinEnabled, pinHash: S.settings.pinHash, pinSalt: S.settings.pinSalt };
+    const keep = { pinEnabled: S.settings.pinEnabled, pinHash: S.settings.pinHash, pinSalt: S.settings.pinSalt, pinLength: S.settings.pinLength };
     const vault = S.settings.vault, lockedHere = S.journal.filter(j => j.private);
     S = migrate(incoming);
     Object.assign(S.settings, keep);

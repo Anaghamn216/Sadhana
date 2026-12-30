@@ -6,7 +6,7 @@ const LIST_KEYS = ['tasks', 'fixed', 'journal', 'thoughts', 'goals', 'skills', '
 const MAP_KEYS = ['moodLog', 'wellness', 'fixedDone', 'challenges', 'journeys'];
 
 const defaultSettings = () => ({
-  theme: 'light', lang: 'en', pinEnabled: false, pinHash: '', pinSalt: '', pinSetupSkipped: false, idleMinutes: 5,
+  theme: 'light', lang: 'en', pinEnabled: false, pinHash: '', pinSalt: '', pinLength: 0, pinSetupSkipped: false, idleMinutes: 5,
   userName: '', onboarded: false, mode: 'balanced', waterGoal: 8, focusGoal: 60, budget: 0, currency: '₹',
   wake: '06:30', bed: '22:30', interests: [], challenges: []
 });
@@ -154,7 +154,7 @@ function setTaskDone(task, done) {
   }
 }
 const newTask = o => ({ id: uid(), title: '', description: '', category: 'SHOULD DO', priority: 'Medium', dueDate: today(), dueTime: '', duration: 30, completed: false, repeat: 'none', subtasks: [], project: '', goalId: '', ...o });
-function setGoalProgress(g, value) { g.progress = clamp(value, 0, 100); (g.log ||= {})[today()] = g.progress; }
+function setGoalProgress(g, value) { (g.prev ||= {})[today()] ??= g.progress || 0; g.progress = clamp(value, 0, 100); (g.log ||= {})[today()] = g.progress; }
 
 /* Fixed routine blocks plus tasks for one day, in time order. */
 function dayPlan(date = today()) {

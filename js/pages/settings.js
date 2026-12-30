@@ -31,7 +31,7 @@ PAGES.settings = {
   after() { checkOffline(); },
   actions: {
     pin() { S.settings.pinEnabled ? showLock('verify', () => showLock('create')) : showLock('create'); },
-    'pin-off'() { showLock('verify', () => { Object.assign(S.settings, { pinEnabled: false, pinHash: '', pinSalt: '' }); save(); render(); toast(T('PIN lock is off')); }); },
+    'pin-off'() { showLock('verify', () => { Object.assign(S.settings, { pinEnabled: false, pinHash: '', pinSalt: '', pinLength: 0 }); save(); render(); toast(T('PIN lock is off')); }); },
     async install() { const p = installPrompt; installPrompt = null; await p.prompt(); render(); },
     onboard() { onboarding(); },
     erase() { if (confirm(T('Erase all Sadhana data on this device? This cannot be undone.')) && prompt(T('Type DELETE to confirm')) === 'DELETE') eraseAll(); }
